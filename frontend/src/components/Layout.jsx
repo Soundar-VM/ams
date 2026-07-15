@@ -1,5 +1,5 @@
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
-import { useAuth } from '../auth'
+import { useAuth } from '../auth-context'
 
 const links = [
   { to: '/', label: 'Dashboard', end: true },

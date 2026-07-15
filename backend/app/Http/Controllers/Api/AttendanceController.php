@@ -9,6 +9,7 @@ use App\Models\Employee;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 
 class AttendanceController extends Controller
 {
@@ -38,7 +39,7 @@ class AttendanceController extends Controller
             'attendance_time' => ['required'],
             'state' => ['boolean'],
             'status' => ['boolean'],
-            'type' => ['integer', 'min:0'],
+            'type' => ['integer', 'in:0,1'],
         ]);
 
         $attendance = Attendance::create($data);
@@ -53,7 +54,7 @@ class AttendanceController extends Controller
             'attendance_time' => ['sometimes'],
             'state' => ['boolean'],
             'status' => ['boolean'],
-            'type' => ['integer', 'min:0'],
+            'type' => ['integer', 'in:0,1'],
         ]);
 
         $attendance->update($data);
@@ -77,43 +78,45 @@ class AttendanceController extends Controller
             'emp_id' => ['required', 'exists:employees,id'],
         ]);
 
-        $employee = Employee::findOrFail($data['emp_id']);
-        $now = Carbon::now();
+        return DB::transaction(function () use ($data): JsonResponse {
+            $employee = Employee::query()->lockForUpdate()->findOrFail($data['emp_id']);
+            $now = Carbon::now();
 
-        $openCheck = Check::where('emp_id', $employee->id)
-            ->whereNull('leave_time')
-            ->latest('attendance_time')
-            ->first();
+            $openCheck = Check::where('emp_id', $employee->id)
+                ->whereNull('leave_time')
+                ->latest('attendance_time')
+                ->first();
 
-        if ($openCheck) {
-            $openCheck->update(['leave_time' => $now]);
+            if ($openCheck) {
+                $openCheck->update(['leave_time' => $now]);
+
+                Attendance::create([
+                    'emp_id' => $employee->id,
+                    'attendance_date' => $now->toDateString(),
+                    'attendance_time' => $now->toTimeString(),
+                    'state' => true,
+                    'status' => true,
+                    'type' => 1,
+                ]);
+
+                return response()->json(['action' => 'check_out', 'check' => $openCheck]);
+            }
+
+            $check = Check::create([
+                'emp_id' => $employee->id,
+                'attendance_time' => $now,
+            ]);
 
             Attendance::create([
                 'emp_id' => $employee->id,
                 'attendance_date' => $now->toDateString(),
                 'attendance_time' => $now->toTimeString(),
-                'state' => true,
+                'state' => false,
                 'status' => true,
-                'type' => 1, // check-out
+                'type' => 0,
             ]);
 
-            return response()->json(['action' => 'check_out', 'check' => $openCheck]);
-        }
-
-        $check = Check::create([
-            'emp_id' => $employee->id,
-            'attendance_time' => $now,
-        ]);
-
-        Attendance::create([
-            'emp_id' => $employee->id,
-            'attendance_date' => $now->toDateString(),
-            'attendance_time' => $now->toTimeString(),
-            'state' => false,
-            'status' => true,
-            'type' => 0, // check-in
-        ]);
-
-        return response()->json(['action' => 'check_in', 'check' => $check], 201);
+            return response()->json(['action' => 'check_in', 'check' => $check], 201);
+        });
     }
 }

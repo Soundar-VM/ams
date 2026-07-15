@@ -27,7 +27,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::delete('attendances/{attendance}', [AttendanceController::class, 'destroy']);
     Route::post('attendances/check', [AttendanceController::class, 'check']);
 
-    Route::apiResource('leaves', LeaveController::class)->except(['show']);
+    Route::apiResource('leaves', LeaveController::class)
+        ->parameters(['leaves' => 'leave'])
+        ->except(['show']);
     Route::apiResource('latetimes', LatetimeController::class)->only(['index', 'store', 'destroy']);
     Route::apiResource('overtimes', OvertimeController::class)->only(['index', 'store', 'destroy']);
 

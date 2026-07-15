@@ -30,7 +30,7 @@ class LeaveController extends Controller
             'leave_time' => ['required'],
             'state' => ['boolean'],
             'status' => ['boolean'],
-            'type' => ['integer', 'min:0'],
+            'type' => ['integer', 'between:1,3'],
         ]);
 
         $leave = Leave::create($data);
@@ -45,7 +45,7 @@ class LeaveController extends Controller
             'leave_time' => ['sometimes'],
             'state' => ['boolean'],
             'status' => ['boolean'],
-            'type' => ['integer', 'min:0'],
+            'type' => ['integer', 'between:1,3'],
         ]);
 
         $leave->update($data);

@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { useAuth } from '../auth'
+import { Navigate, useNavigate } from 'react-router-dom'
+import { useAuth } from '../auth-context'
 
 export default function Login() {
   const { login, user } = useAuth()
@@ -11,7 +11,7 @@ export default function Login() {
   const [loading, setLoading] = useState(false)
 
   if (user) {
-    navigate('/', { replace: true })
+    return <Navigate to="/" replace />
   }
 
   const submit = async (e) => {
