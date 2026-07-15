@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import api from '../api'
 import Modal from './Modal'
 
@@ -15,18 +15,20 @@ export default function DurationRecords({ title, resource, dateField }) {
   })
   const [error, setError] = useState('')
 
-  const load = () => {
+  const load = useCallback(() => {
     api.get(`/${resource}`, { params: { page } }).then((res) => {
       setRows(res.data.data)
       setMeta(res.data)
     })
-  }
+  }, [page, resource])
 
   useEffect(() => {
     api.get('/employees', { params: { per_page: 100 } }).then((res) => setEmployees(res.data.data))
   }, [])
 
-  useEffect(load, [page])
+  useEffect(() => {
+    load()
+  }, [load])
 
   const save = async (e) => {
     e.preventDefault()

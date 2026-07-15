@@ -4,8 +4,8 @@ namespace Database\Seeders;
 
 use App\Models\Attendance;
 use App\Models\Employee;
-use App\Models\Leave;
 use App\Models\Latetime;
+use App\Models\Leave;
 use App\Models\Overtime;
 use App\Models\Role;
 use App\Models\Schedule;
